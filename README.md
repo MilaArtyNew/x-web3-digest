@@ -1,110 +1,73 @@
 # X Web3 Digest
 
-Semi-passive X/Twitter digest for Web3, prediction markets, DeFi and AI-agent accounts.
+A content automation project for X/Twitter workflows, drafting, approval, posting, and monitoring.
 
-Built as a separate project based on `tg-web3-digest`, but with X collection via Bird/SocialData-style sources. AISA is intentionally not used.
+## Features
+
+- Telegram bot command handling and operational notifications.
+- Persistent storage for state, logs, or domain data.
 
 ## Architecture
 
-- `x_digest_collector.py`
-  - reads a configured list of X accounts
-  - uses SocialData search endpoint: `from:handle since_id:last_seen`
-  - saves normalized tweets to SQLite
-  - stores `last_seen_id:<handle>` state
+- **Repository:** `MilaArtyNew/x-web3-digest`
+- **Primary stack:** Python, systemd, Railway
+- **Entrypoints and scripts:**
+  - `main.py`
+- **Notable dependencies:** `PyYAML`, `requests`, `telethon`
 
-- `x_digest_sender.py`
-  - reads tweets since `digest:last_sent_utc`
-  - filters noise/replies/retweets
-  - scores Web3/prediction-market/trading/AI-agent signals
-  - sends a compact Russian-friendly digest to Telegram
+## Configuration
 
-- `main.py`
-  - Railway-friendly loop: collect every `POLL_SECONDS`, send at `SEND_HOURS` in `TZ_DIGEST`
+Configure the service with environment variables. Do not commit real secrets to the repository.
+
+- `SOCIALDATA_KEY` — required or optional runtime configuration. See deployment environment for the actual value.
+- `TG_API_HASH` — required or optional runtime configuration. See deployment environment for the actual value.
+- `TG_API_ID` — required or optional runtime configuration. See deployment environment for the actual value.
 
 ## Setup
 
 ```bash
-python -m venv .venv
+git clone https://github.com/MilaArtyNew/x-web3-digest
+cd x-web3-digest
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-cp accounts.example.yaml accounts.yaml
-python db_init.py
 ```
 
-Required env:
-
-```env
-TG_API_ID=...
-TG_API_HASH=...
-TG_SESSION_STRING=...
-TG_TARGET=Digest_mi
-SOCIALDATA_KEY=...
-DB_PATH=/data/x_digest.sqlite3
-```
-
-If `SOCIALDATA_KEY` is not set, collector checks:
-
-- `~/.openclaw/secrets/socialdata_api_key`
-- `~/.hermes/secrets/socialdata_api_key`
-
-## Accounts
-
-Edit `accounts.yaml`. Categories are preserved as digest sections.
-
-Current sections:
-
-- Base
-- Solana
-- Venice
-- Polymarket
-- Perps
-- AI
-
-Example:
-
-```yaml
-accounts:
-  - handle: polymarket
-    label: Polymarket
-    category: Polymarket
-    priority: high
-```
-
-## Run manually
-
-```bash
-python x_digest_collector.py
-python x_digest_sender.py
-```
-
-## Railway
-
-Use a persistent volume mounted at `/data` and set:
-
-```env
-DB_PATH=/data/x_digest.sqlite3
-POLL_SECONDS=3600
-SEND_HOURS=8,11,14,19
-TZ_DIGEST=Asia/Jerusalem
-```
-
-Start command:
+## Running Locally
 
 ```bash
 python main.py
 ```
 
-## Source policy
+## Bot Commands
 
-Priority:
+No interactive Telegram commands were detected automatically. If this service sends alerts only, document the operational controls here when they are added.
 
-1. SocialData API key via Bird-style workflow.
-2. Cookie/X-account fallback can be added later if SocialData is insufficient or too limited.
-3. AISA is not part of this project.
+If a command requires extra input and the argument is missing, the bot should ask a follow-up question instead of failing silently.
 
-## Risk notes
+## Deployment Notes
 
-- No-login X monitoring is inherently brittle unless using a third-party data provider.
-- SocialData costs per fetched tweet/user; keep account list tight and `PAGES_PER_ACCOUNT=1` by default.
-- Replies and retweets are excluded by default to reduce operational noise.
+- Keep secrets in the deployment platform environment variables, not in Git.
+- Use the default branch as the source of truth for deployments.
+- Check logs after every deployment and verify the `/status` or health endpoint when available.
+- If the project uses a scheduler, verify timezone assumptions and idempotency before enabling it in production.
+
+## Operational Notes
+
+- Review logs after startup for missing environment variables or API authentication errors.
+- Keep command names in English and document every user-facing command in this README.
+- For Telegram bots, `/help` should list the same commands documented here.
+- Inline buttons should edit the original message with the final status rather than sending duplicate messages.
+
+## Troubleshooting
+
+- **Bot does not respond:** verify the bot token, webhook/polling mode, and chat permissions.
+- **Missing data:** check API keys, rate limits, and upstream service status.
+- **Deployment starts but exits:** inspect platform logs for missing environment variables or import errors.
+- **Commands differ from README:** update the command list here and in the bot command menu at the same time.
+
+## Security
+
+- Never commit `.env` files, API keys, private keys, Telegram tokens, or session strings.
+- Use `.env.example` for placeholders only.
+- Rotate any credential that was accidentally committed.
