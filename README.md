@@ -1,11 +1,12 @@
 # X Web3 Digest
 
-A content automation project for X/Twitter workflows, drafting, approval, posting, and monitoring.
+X/Twitter Web3 digest generator that prepares Web3 digest content for X-style publication. It complements Telegram digest workflows with short-form social content generation and delivery preparation.
 
 ## Features
 
-- Telegram bot command handling and operational notifications.
-- Persistent storage for state, logs, or domain data.
+- Builds Web3 digest content for X/Twitter workflows.
+- Documents source/configuration requirements for digest generation.
+- Separates publishing credentials and API tokens from Git.
 
 ## Architecture
 
